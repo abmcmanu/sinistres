@@ -1,0 +1,50 @@
+"""Lancer : PYTHONPATH=src python -m sinistres.parcours"""
+import os
+import uuid
+
+from langchain_ollama import ChatOllama
+from langgraph.types import Command
+from llama_index.embeddings.ollama import OllamaEmbedding
+
+from sinistres.graphe import Demande, Proposition, construire_graphe
+from sinistres.rag import creer_index
+
+
+def main():
+    modele = ChatOllama(model=os.getenv("MODELE", "qwen2.5:7b"), temperature=0)
+    lecteur = modele.with_structured_output(Demande)
+    redacteur = modele.with_structured_output(Proposition)
+
+    def extraire(message):
+        return lecteur.invoke(
+            "Extrais le numéro de contrat et les pièces que l'assuré dit avoir. "
+            f"N'invente rien.\n\nMessage : {message}"
+        )
+
+    def rediger(message, clauses):
+        textes = "\n".join(f"{c['article']} : {c['texte']}" for c in clauses)
+        return redacteur.invoke(
+            "Donne un avis à un gestionnaire, uniquement d'après ces articles, "
+            f"et cite ceux que tu utilises, au format 'Article 1'.\n\n{textes}\n\nSituation : {message}"
+        )
+
+    index = creer_index(OllamaEmbedding(model_name="bge-m3"))
+    graphe = construire_graphe(extraire, rediger, index, client_id="U1")
+    print("Décrivez votre sinistre. Exemple : Contrat C001, fuite sous mon évier.")
+    message = ""
+    while True:
+        message = f"{message} {input('Assuré : ')}".strip()
+        config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+        etat = graphe.invoke({"message": message}, config)
+        if etat.get("reponse") != "Quel est votre numéro de contrat ?":
+            break
+        print("Agent :", etat["reponse"])
+    if "__interrupt__" in etat:
+        print("\nÀ valider :", etat["__interrupt__"][0].value)
+        accepte = input("Gestionnaire, accepter ? (o/n) : ").strip().lower() == "o"
+        etat = graphe.invoke(Command(resume={"accepte": accepte}), config)
+    print("\nRéponse :", etat["reponse"])
+
+
+if __name__ == "__main__":
+    main()

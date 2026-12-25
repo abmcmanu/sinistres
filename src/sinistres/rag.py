@@ -16,6 +16,7 @@ def lire_articles() -> list[TextNode]:
     morceaux = TITRE.split(FICHIER.read_text(encoding="utf-8"))[1:]
     return [
         TextNode(
+            id_=article,  # identifiant fixe : pas de doublon si on réindexe
             text=f"{titre}. {corps.strip()}",
             metadata={"article": article, "garantie": garantie},
         )
