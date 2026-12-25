@@ -7,6 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 
+from sinistres.liens import completer
 from sinistres.outils import creer_outils
 from sinistres.rag import chercher
 
@@ -54,7 +55,7 @@ def construire_graphe(extraire, rediger, index, client_id: str):
         if "erreur" in contrat:
             return {"reponse": contrat["erreur"]}
         # k=5 : tous les articles du contrat, pour ne pas perdre les exclusions
-        return {"clauses": chercher(index, etat["message"], contrat["garanties"], k=5)}
+        return {"clauses": completer(chercher(index, etat["message"], contrat["garanties"], k=5))}
 
     def proposition(etat: Etat):
         p = rediger(etat["message"], etat["clauses"])

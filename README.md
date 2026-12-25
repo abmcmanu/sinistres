@@ -61,3 +61,6 @@ Les outils sont publiés par un serveur MCP ; la procédure est décrite dans sk
 
     pytest -q
     PYTHONPATH=src python -m sinistres.client_mcp
+
+## Étape 5
+Les articles liés (exclusions, pièces exigées) sont ajoutés à la recherche : data/liens.json.

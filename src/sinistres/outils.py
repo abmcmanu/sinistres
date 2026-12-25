@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from sinistres.liens import completer
 from sinistres.rag import chercher
 from sinistres.schemas import Contrat
 
@@ -39,7 +40,7 @@ def creer_outils(client_id: str, index=None) -> list:
         contrat = get_contrat(numero)
         if "erreur" in contrat:
             return contrat
-        return {"articles": chercher(index, question, contrat["garanties"])}
+        return {"articles": completer(chercher(index, question, contrat["garanties"]))}
 
     outils = [get_contrat, pieces_manquantes]
     if index is not None:
