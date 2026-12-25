@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from sinistres.rag import chercher
 from sinistres.schemas import Contrat
 
 FICHIER = Path(__file__).parents[2] / "data" / "contrats.json"
@@ -12,7 +13,7 @@ def charger_contrats() -> dict[str, Contrat]:
     return {ligne["numero"]: Contrat(**ligne) for ligne in lignes}
 
 
-def creer_outils(client_id: str) -> list:
+def creer_outils(client_id: str, index=None) -> list:
     """Crée les outils d'un client connecté. Le modèle ne choisit pas client_id."""
 
     def get_contrat(numero: str) -> dict:
@@ -30,4 +31,17 @@ def creer_outils(client_id: str) -> list:
         """
         return [p for p in PIECES_REQUISES if p not in pieces_fournies]
 
-    return [get_contrat, pieces_manquantes]
+    def chercher_clause(numero: str, question: str) -> dict:
+        """Cherche les articles des conditions générales applicables à un contrat.
+
+        numero : numéro du contrat. question : la situation décrite par l'assuré.
+        """
+        contrat = get_contrat(numero)
+        if "erreur" in contrat:
+            return contrat
+        return {"articles": chercher(index, question, contrat["garanties"])}
+
+    outils = [get_contrat, pieces_manquantes]
+    if index is not None:
+        outils.append(chercher_clause)
+    return outils

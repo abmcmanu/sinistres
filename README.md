@@ -11,6 +11,7 @@ Poste : Mac M4. LLM local de développement : Ollama.
 
 ## État actuel
 Étape 1 écrite : un agent avec deux outils (src/), tests (tests/), évaluation (evals/).
+Étape 2 écrite : recherche de clauses dans des conditions générales fictives.
 
 ## Règles
 - Données 100 % fictives. Aucune vraie donnée client.
@@ -41,3 +42,10 @@ Depuis la racine du projet (Python 3.10 ou plus, Ollama lancé) :
     pytest -q
     PYTHONPATH=src python -m sinistres
     python evals/evaluer.py
+
+## Étape 2
+    ollama pull bge-m3
+    pip install -r src/requirements.txt
+    pytest -q
+    python evals/evaluer_rag.py
+
