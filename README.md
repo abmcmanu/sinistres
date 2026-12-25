@@ -49,3 +49,9 @@ Depuis la racine du projet (Python 3.10 ou plus, Ollama lancé) :
     pytest -q
     python evals/evaluer_rag.py
 
+
+## Étape 3
+Graphe LangGraph avec validation par un gestionnaire.
+
+    pytest -q
+    PYTHONPATH=src python -m sinistres.parcours
