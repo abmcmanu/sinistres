@@ -1,0 +1,6 @@
+[
+  {"numero": "C001", "client_id": "U1", "formule": "Confort",
+   "garanties": ["degat_des_eaux", "vol"]},
+  {"numero": "C002", "client_id": "U2", "formule": "Essentiel",
+   "garanties": ["incendie"]}
+]
