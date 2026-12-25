@@ -55,3 +55,9 @@ Graphe LangGraph avec validation par un gestionnaire.
 
     pytest -q
     PYTHONPATH=src python -m sinistres.parcours
+
+## Étape 4
+Les outils sont publiés par un serveur MCP ; la procédure est décrite dans skills/.
+
+    pytest -q
+    PYTHONPATH=src python -m sinistres.client_mcp
