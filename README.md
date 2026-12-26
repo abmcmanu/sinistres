@@ -18,7 +18,7 @@ L'assuré écrit par exemple : « Contrat C001, un tuyau a lâché sous mon évi
 2. Il liste les pièces manquantes.
 3. Il retrouve les articles applicables et les exclusions liées.
 4. Il propose un avis argumenté.
-5. Le gestionnaire valide ou reprend le dossier.
+5. Le gestionnaire lit une fiche (articles, exclusions, pièces), puis valide ou reprend le dossier.
 
 L'assuré reçoit un message à texte fixe : ce que le modèle rédige reste chez le gestionnaire.
 
@@ -60,7 +60,7 @@ Petits jeux de test sur un Mac M4 : des repères pour progresser, pas une preuve
 |---|---|
 | Recherche du bon article | 4 cas sur 4 |
 | Parcours complet | 5 sur 5 (2 sur 5 avant corrections, dont une attente de test trop stricte) |
-| Tests automatisés, sans modèle | 27 réussis |
+| Tests automatisés, sans modèle | 30 réussis |
 | Appel des outils, premier test | 4 sur 5 ; 4,7 s par cas (qwen2.5:7b) contre 54,7 s (qwen3:4b) |
 
 Le gain de temps pour le gestionnaire reste à mesurer, en comparant avec une préparation à la main.

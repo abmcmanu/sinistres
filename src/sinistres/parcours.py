@@ -6,6 +6,7 @@ from langchain_ollama import ChatOllama
 from langgraph.types import Command
 from llama_index.embeddings.ollama import OllamaEmbedding
 
+from sinistres.fiche import formater
 from sinistres.graphe import Demande, Proposition, construire_graphe
 from sinistres.rag import creer_index
 from sinistres.suivi import avis_presente, avis_valide, ouvrir_journal
@@ -57,7 +58,7 @@ def main():
     if "__interrupt__" in etat:
         demande = etat["__interrupt__"][0].value
         journal, dossier = ouvrir_journal(), config["configurable"]["thread_id"][:8]
-        print(f"\nDossier {dossier}, à valider :", demande)
+        print(f"\n=== Dossier {dossier} à valider ===\n{formater(demande)}\n")
         avis_presente(journal, dossier, demande["pieces_manquantes"])
         accepte = input("Gestionnaire, accepter ? (o/n) : ").strip().lower() == "o"
         avis_valide(journal, dossier, accepte)
