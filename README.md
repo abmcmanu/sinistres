@@ -64,3 +64,6 @@ Les outils sont publiés par un serveur MCP ; la procédure est décrite dans sk
 
 ## Étape 5
 Les articles liés (exclusions, pièces exigées) sont ajoutés à la recherche : data/liens.json.
+
+## Étape 6
+Évaluation du parcours complet (Ollama requis) : python evals/evaluer_parcours.py
