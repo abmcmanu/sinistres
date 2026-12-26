@@ -72,6 +72,8 @@ def construire_graphe(extraire, rediger, index, client_id: str):
 
     def validation(etat: Etat):
         decision = interrupt({
+            "message": etat["message"],
+            "clauses": etat["clauses"],
             "proposition": etat["proposition"],
             "pieces_manquantes": etat["pieces_manquantes"],
         })
