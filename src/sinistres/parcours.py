@@ -8,6 +8,7 @@ from llama_index.embeddings.ollama import OllamaEmbedding
 
 from sinistres.graphe import Demande, Proposition, construire_graphe
 from sinistres.rag import creer_index
+from sinistres.suivi import avis_presente, avis_valide, ouvrir_journal
 
 
 def creer_fonctions(modele):
@@ -54,8 +55,12 @@ def main():
             break
         print("Agent :", etat["reponse"])
     if "__interrupt__" in etat:
-        print("\nÀ valider :", etat["__interrupt__"][0].value)
+        demande = etat["__interrupt__"][0].value
+        journal, dossier = ouvrir_journal(), config["configurable"]["thread_id"][:8]
+        print(f"\nDossier {dossier}, à valider :", demande)
+        avis_presente(journal, dossier, demande["pieces_manquantes"])
         accepte = input("Gestionnaire, accepter ? (o/n) : ").strip().lower() == "o"
+        avis_valide(journal, dossier, accepte)
         etat = graphe.invoke(Command(resume={"accepte": accepte}), config)
     print("\nRéponse :", etat["reponse"])
 
