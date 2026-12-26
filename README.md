@@ -1,22 +1,26 @@
-# Copilote sinistres habitation : préparer un dégât des eaux
+# Copilote sinistres habitation : dégât des eaux
 
-Prototype d'apprentissage. Il prépare le dossier, un gestionnaire décide.
-Toutes les données sont fictives.
+Un prototype qui prépare le dossier d'un sinistre pour le gestionnaire, qui reste seul décideur.
+Projet d'apprentissage, sur des données fictives.
 
 ## Le problème
 
-- En assurance habitation, le délai moyen d'indemnisation est de 49 jours après l'ouverture du sinistre ; un dossier sur dix dépasse 230 jours ([ACPR, 2026](https://acpr.banque-france.fr/fr/actualites/enseignements-de-lenquete-portant-sur-lindemnisation-de-dommages-en-automobile-et-multirisques)). Ces chiffres couvrent tous les sinistres habitation.
-- Le dégât des eaux est le sinistre le plus fréquent : 39 % des sinistres indemnisés en 2025, 1 263 € en moyenne ([bilan France Assureurs, repris ici](https://www.jechange.fr/assurance/habitation/news/degat-des-eaux-toutes-les-19-secondes-1-6-million-sinistres-2025)).
+- En assurance habitation, l'indemnisation prend en moyenne 49 jours après l'ouverture du sinistre, et un dossier sur dix dépasse 230 jours ([ACPR, 2026](https://acpr.banque-france.fr/fr/actualites/enseignements-de-lenquete-portant-sur-lindemnisation-de-dommages-en-automobile-et-multirisques), tous sinistres habitation).
+- Le dégât des eaux est le sinistre le plus fréquent : 39 % des sinistres indemnisés en 2025, pour 1 263 € en moyenne ([bilan France Assureurs, repris ici](https://www.jechange.fr/assurance/habitation/news/degat-des-eaux-toutes-les-19-secondes-1-6-million-sinistres-2025)).
 
-Avant de décider, il faut retrouver le contrat, lire garanties et exclusions, et réclamer les pièces manquantes. Le prototype vise cette préparation, pas l'expertise ni les réparations.
+Avant toute décision, il faut retrouver le contrat, lire les garanties et les exclusions, puis réclamer les pièces manquantes. Le prototype vise cette préparation, pas l'expertise ni les réparations.
 
-## Exemple
+## La solution
 
-L'assuré écrit : « Contrat C001, un tuyau a lâché sous mon évier. »
+L'assuré écrit par exemple : « Contrat C001, un tuyau a lâché sous mon évier. »
 
-Le gestionnaire reçoit un avis (« couvert, à confirmer »), l'article cité et les pièces manquantes. Il valide ou reprend le dossier. L'assuré reçoit un texte fixe : rien de ce que le modèle rédige ne lui est envoyé par ce parcours.
+1. Le programme vérifie que le contrat appartient à l'assuré.
+2. Il liste les pièces manquantes.
+3. Il retrouve les articles applicables et les exclusions liées.
+4. Il propose un avis argumenté.
+5. Le gestionnaire valide ou reprend le dossier.
 
-## Comment ça marche
+L'assuré reçoit un message à texte fixe : ce que le modèle rédige reste chez le gestionnaire.
 
 ```mermaid
 flowchart LR
@@ -29,38 +33,49 @@ flowchart LR
     D -- numéro absent ou contrat refusé --> G
 ```
 
+## Choix techniques
+
 | Besoin | Réponse |
 |---|---|
 | Ordre des étapes et validation humaine | LangGraph |
-| Retrouver les articles | LlamaIndex, Chroma, bge-m3 |
-| Ne pas oublier une exclusion | liens entre articles (data/liens.json) |
+| Recherche des articles | LlamaIndex, Chroma, bge-m3 |
+| Ne pas oublier une exclusion | liens entre articles (`data/liens.json`) |
 | Protéger les contrats des autres clients | identité fixée par le programme |
 | Ouvrir les outils à d'autres applications | serveur MCP |
-| Modèle local | Ollama, qwen2.5:7b |
+| Exécution locale | Ollama, qwen2.5:7b |
 
-## Résultats mesurés
+## Suivi et relances
 
-Petits jeux de test, sur un Mac M4. Ils guident les corrections et ne prouvent pas la fiabilité.
+Objectif : qu'aucun dossier ne reste en attente sans que quelqu'un le sache.
+
+- Temps de validation de chaque dossier et part des avis repris par le gestionnaire.
+- Relance préparée après 3 jours sans pièce, 2 fois au maximum. L'envoi reste à brancher sur le processus métier.
+- Signalement d'un dossier non validé après 1 jour.
+
+## Résultats
+
+Petits jeux de test sur un Mac M4 : des repères pour progresser, pas une preuve de fiabilité.
 
 | Mesure | Résultat |
 |---|---|
 | Recherche du bon article | 4 cas sur 4 |
-| Parcours complet | 5 sur 5 (2 sur 5 avant corrections, dont une attente trop stricte) |
-| Tests automatisés, sans modèle | 22 réussis |
+| Parcours complet | 5 sur 5 (2 sur 5 avant corrections, dont une attente de test trop stricte) |
+| Tests automatisés, sans modèle | 27 réussis |
 | Appel des outils, premier test | 4 sur 5 ; 4,7 s par cas (qwen2.5:7b) contre 54,7 s (qwen3:4b) |
 
-Aucun gain de temps métier n'a été mesuré.
+Le gain de temps pour le gestionnaire reste à mesurer, en comparant avec une préparation à la main.
 
-## Limites
+## Périmètre
 
 - 2 contrats et 5 articles inventés.
-- Le modèle peut écrire une promesse dans la note au gestionnaire : il doit vérifier les articles.
-- L'agent simple (`python -m sinistres`) affiche directement le texte du modèle : usage interne seulement.
-- Pas encore d'API, d'authentification, de Neo4j, de LangSmith, de Docker ni de détection de fraude.
+- Le gestionnaire vérifie les articles : la note rédigée par le modèle peut se tromper.
+- L'agent simple (`python -m sinistres`) affiche le texte du modèle sans validation : usage interne.
+
+Prochaines étapes : API web, authentification, Docker, suivi avec LangSmith, puis Neo4j et détection d'anomalies.
 
 ## Lancer
 
-Python 3.12, Ollama lancé.
+Avec Python 3.12 et Ollama démarré :
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -71,10 +86,13 @@ pytest -q
 PYTHONPATH=src python -m sinistres.parcours
 ```
 
-Évaluations : `python evals/evaluer.py`, `python evals/evaluer_rag.py`, `python evals/evaluer_parcours.py`.
-Démonstration MCP : `PYTHONPATH=src python -m sinistres.client_mcp`.
-
-La CI (GitHub Actions) lance les tests à chaque push et pull request.
+| Pour | Commande |
+|---|---|
+| Indicateurs et relances | `PYTHONPATH=src python -m sinistres.suivi` |
+| Évaluer les outils | `python evals/evaluer.py` |
+| Évaluer la recherche | `python evals/evaluer_rag.py` |
+| Évaluer le parcours | `python evals/evaluer_parcours.py` |
+| Démonstration MCP | `PYTHONPATH=src python -m sinistres.client_mcp` |
 
 ## Documentation
 
@@ -84,8 +102,4 @@ La CI (GitHub Actions) lance les tests à chaque push et pull request.
 - [Sécurité](docs/04-securite.md)
 - [Tests et observabilité](docs/05-tests-observabilite.md)
 - [Feuille de route](docs/06-roadmap.md)
-- [Schéma de la cible](docs/schema.png), qui inclut des éléments pas encore construits
-
-## Votre retour
-
-Gestionnaires sinistres : où perdez-vous le plus de temps ? Ouvrez une « issue » sur ce dépôt pour le raconter, sans donnée client.
+- [Schéma de la cible](docs/schema.png), avec des éléments encore à construire
