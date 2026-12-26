@@ -10,8 +10,8 @@ from sinistres.graphe import Demande, Proposition, construire_graphe
 from sinistres.rag import creer_index
 
 
-def main():
-    modele = ChatOllama(model=os.getenv("MODELE", "qwen2.5:7b"), temperature=0)
+def creer_fonctions(modele):
+    """Les deux étapes confiées au LLM."""
     lecteur = modele.with_structured_output(Demande)
     redacteur = modele.with_structured_output(Proposition)
 
@@ -24,9 +24,23 @@ def main():
     def rediger(message, clauses):
         textes = "\n".join(f"{c['article']} : {c['texte']}" for c in clauses)
         return redacteur.invoke(
-            "Donne un avis à un gestionnaire, uniquement d'après ces articles, "
-            f"et cite ceux que tu utilises, au format 'Article 1'.\n\n{textes}\n\nSituation : {message}"
+            "Donne un avis à un gestionnaire, uniquement d'après ces articles.\n"
+            "Choix de l'avis :\n"
+            "- couvert_a_confirmer : l'événement décrit correspond à un article qui couvre, "
+            "et rien dans le message n'indique une exclusion.\n"
+            "- exclusion_possible : le message mentionne une cause citée dans une exclusion.\n"
+            "- incertain : aucun article ne correspond.\n"
+            "Cite seulement les articles utiles à cette situation, au format 'Article 1'. "
+            "Explique en deux phrases.\n\n"
+            f"{textes}\n\nSituation : {message}"
         )
+
+    return extraire, rediger
+
+
+def main():
+    modele = ChatOllama(model=os.getenv("MODELE", "qwen2.5:7b"), temperature=0)
+    extraire, rediger = creer_fonctions(modele)
 
     index = creer_index(OllamaEmbedding(model_name="bge-m3"))
     graphe = construire_graphe(extraire, rediger, index, client_id="U1")

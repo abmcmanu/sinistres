@@ -54,8 +54,8 @@ def construire_graphe(extraire, rediger, index, client_id: str):
         contrat = get_contrat(etat["numero"])
         if "erreur" in contrat:
             return {"reponse": contrat["erreur"]}
-        # k=5 : tous les articles du contrat, pour ne pas perdre les exclusions
-        return {"clauses": completer(chercher(index, etat["message"], contrat["garanties"], k=5))}
+        # k=2 : peu d'articles ; les exclusions liées sont ajoutées par completer
+        return {"clauses": completer(chercher(index, etat["message"], contrat["garanties"], k=2))}
 
     def proposition(etat: Etat):
         p = rediger(etat["message"], etat["clauses"])
@@ -75,8 +75,11 @@ def construire_graphe(extraire, rediger, index, client_id: str):
             "proposition": etat["proposition"],
             "pieces_manquantes": etat["pieces_manquantes"],
         })
+        # Texte fixe : rien de ce que le modèle a rédigé n'est envoyé à l'assuré
         if decision["accepte"]:
-            texte = "Avis validé par un gestionnaire : " + etat["proposition"]["explication"]
+            texte = "Un gestionnaire a validé l'analyse de votre dossier."
+            if etat["proposition"]["articles"]:
+                texte += " Articles étudiés : " + ", ".join(etat["proposition"]["articles"]) + "."
         else:
             texte = "Votre dossier est repris par un gestionnaire."
         if etat["pieces_manquantes"]:

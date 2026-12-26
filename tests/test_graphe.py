@@ -1,3 +1,4 @@
+import pytest
 from langgraph.types import Command
 from llama_index.core.embeddings import MockEmbedding
 
@@ -6,6 +7,15 @@ from sinistres.rag import creer_index
 
 INDEX = creer_index(MockEmbedding(embed_dim=8))
 CONFIG = {"configurable": {"thread_id": "test"}}
+
+
+@pytest.fixture(autouse=True)
+def recherche_fixe(monkeypatch):
+    """Le faux embedding classe au hasard : on fixe l'article trouvé."""
+    monkeypatch.setattr(
+        "sinistres.graphe.chercher",
+        lambda index, question, garanties, k: [{"article": "Article 1", "texte": "Fuites"}],
+    )
 
 
 def graphe(numero, articles=("Article 1",)):
@@ -57,3 +67,19 @@ def test_numero_lu_meme_si_le_modele_ne_le_voit_pas():
 def test_citation_ecrite_autrement():
     etat = graphe("C001", ["article 1 : Fuites"]).invoke({"message": "C001, fuite"}, CONFIG)
     assert etat["__interrupt__"][0].value["proposition"]["articles"] == ["Article 1"]
+
+
+def test_le_texte_du_modele_n_arrive_pas_a_l_assure():
+    promesse = "Le remboursement devrait être confirmé."
+    g = construire_graphe(
+        lambda message: Demande(),
+        lambda message, clauses: Proposition(
+            avis="couvert_a_confirmer", articles=["Article 1"], explication=promesse
+        ),
+        INDEX, "U1",
+    )
+    etat = g.invoke({"message": "C001, fuite"}, CONFIG)
+    assert etat["__interrupt__"][0].value["proposition"]["explication"] == promesse
+    etat = g.invoke(Command(resume={"accepte": True}), CONFIG)
+    assert "remboursement" not in etat["reponse"]
+    assert "Article 1" in etat["reponse"]
